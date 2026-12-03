@@ -1,6 +1,8 @@
 # Epic: A forest of sound
 
-Brownfield epic for Ambient Lull. Written 2026-11-12 from an interview with the owner (`plan-create-prd`). Background and the first design ideas are in `docs/brainstorm.md`, section 9. This file is intent only: how to build it is left to `plan-architecture`.
+**Architecture:** [`docs/forest-of-sound.architecture.md`](forest-of-sound.architecture.md), how it's built (decided 2026-11-12).
+
+Brownfield epic for Ambient Lull. Written 2026-11-12 from an interview with the owner (`plan-create-prd`). Background and the first design ideas are in `docs/brainstorm.md`, section 9. This file is intent only: how it's built is in the architecture doc linked above.
 
 ## 1. Problem Statement
 
@@ -86,5 +88,5 @@ It can leave out: new controls, presets, a new look, and polish on every sound.
 - [ ] **What does "orchestral" mean in sound?** The owner agreed it means sections entering and leaving, a wide sound and the melody passing between instruments. How much of that fits in the MVP is TBD — needs validation by ear.
 - [ ] **Does it replace today's sound if it works, or do both stay as choices?** The owner leans towards replacing it, but sees value in keeping today's version available.
 - [x] **Change Ambient Lull, or start a new project?** Decided by the owner: change Ambient Lull. `direction.md §endless-gentle-music` will need the owner's update.
-- [ ] **Does "never louder than today" mean the loudest peak, the average loudness, or both?** TBD — needs measurement.
+- [x] **Does "never louder than today" mean the loudest peak, the average loudness, or both?** Decided: both, with a small tolerance on the average and a limiter as a backstop. See the architecture doc, section 4.
 - [ ] **Do the people listening with the owner hear it the way the owner does?** TBD — needs validation in the real test.
