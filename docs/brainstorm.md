@@ -237,6 +237,8 @@ The project started as a baseline of how the owner worked before the course (tag
   - **A quick cycle (2026-12-02):** tuning on the page is live, with no tests in the way. Adding a new slider has a small gate: `npm test` and a short peak check with the slider at each end. The full audio checks and long clips run before a PR, not on every slider.
   - **Build the real engine first (2026-12-02, the owner's call):** the real forest engine, `forest.html` and the tuning page on top of it, as lasting code. The spike stays throwaway: values tuned by ear carry over, its code doesn't.
   - **If the forest works, it becomes the app, and "classic" stays playable (2026-12-02, the owner's call).** This settles the PRD's open question: replace, but keep today's version available. In `direction.md`, `§browser-on-desktop-and-phone`.
+  - **The tuning page's shape (2026-12-02, `plan-architecture` with the owner):** a separate `tune.html` on the same engine, built from one table of tunable values (name, range, default). The defaults are the forest's values, "copy values" gives the changed ones to paste back, and adding a slider is adding a row. Not `forest.html?tune`, and nothing saved in the browser. See `docs/forest-of-sound.architecture.md`, section 7.
+  - **How "classic" stays playable (2026-12-02, the owner's call):** two pages. If the forest works it moves to `index.html`, and today's page moves unchanged to `classic.html`, each linking to the other. Not a Classic/Forest setting on one page.
 - **Open:**
   - ~~**Width: one control, one fixed setting, or a fixed width per layer?**~~ Decided 2026-11-12: a fixed width per layer (see Decided). Which width set, by ear in the spike.
   - ~~**What does "never louder than today" measure?**~~ Decided 2026-11-12: both, plus a limiter as a backstop (see Decided).
@@ -245,7 +247,7 @@ The project started as a baseline of how the owner worked before the course (tag
   - **Measurement:** today's checks measure single notes. A changing mix needs checks over a long render: loudness over time, the worst peak and the quietest stretch.
   - **The sound palette (major, 2026-11-12):** the new vision needs the sounds rethought. All six of today's sounds have qualities worth keeping (the Pad especially) and can stay, used more subtly, but many new sounds will be needed. After the spike.
   - **Phone:** cap the active voices at about 24–32, and check the cost of one reverb per layer on a real phone.
-  - **How "classic" stays playable:** a Classic/Forest setting on one page (the architecture's "keep as a choice"), or a separate page. Decide when the forest replaces today's sound.
+  - ~~**How "classic" stays playable**~~ Decided 2026-12-02: two pages, `index.html` (the forest) and `classic.html` (see Decided).
 
 ### Progress
 
@@ -253,3 +255,4 @@ The project started as a baseline of how the owner worked before the course (tag
 - **2026-11-12:** architecture decided with the owner: `docs/forest-of-sound.architecture.md`. Next: the spike, once the owner gives the go-ahead.
 - **2026-11-12:** spike built on the throwaway branch `forest-spike`: `src/forest/` and `npm run clips:forest`, which renders clips A–D.
 - **2026-12-02:** the owner listened to the clips (B is the favourite) and decided on a tuning page, the real engine first, and keeping "classic" playable (see Decided). Re-rendering the clips stalled in headless Chrome today, which the quick cycle needs fixed. Next: an issue for the stalled render (`piv-investigate-issue`), then update the architecture for the tuning page and "classic", then `piv-slice-epic`. Later, as a course exercise: an Archon workflow that adds one tuning slider at a time.
+- **2026-12-02:** the stalled render fixed (PR #21). Architecture updated with the owner for the tuning page (`tune.html`, one table of tunable values) and "classic" (two pages). Next: `piv-slice-epic`.

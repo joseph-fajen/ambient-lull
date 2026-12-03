@@ -1,6 +1,6 @@
 # Architecture: A forest of sound
 
-The twin of the epic, `docs/forest-of-sound.prd.md`: the epic says what and why, this file says how. Written 2026-11-12 with the owner (`plan-architecture`), grounded in the epic and `docs/brainstorm.md`, section 9. It's a high-level decision doc, not a task plan: each ticket gets its own plan later (`piv-plan-implementation`).
+The twin of the epic, `docs/forest-of-sound.prd.md`: the epic says what and why, this file says how. Written 2026-11-12 with the owner (`plan-architecture`), grounded in the epic and `docs/brainstorm.md`, section 9. It's a high-level decision doc, not a task plan: each ticket gets its own plan later (`piv-plan-implementation`). Updated 2026-12-02 with the owner, after the spike: the tuning page (section 7) and how "classic" stays playable (section 1).
 
 **Direction note.** The epic changes `direction.md §endless-gentle-music` ("a calm backdrop that never needs attention"): the forest is meant for listening closely too. Updating `direction.md` is the owner's edit, in its own PR. Nothing here depends on it, and every other clause holds: no build step, no libraries, no server, open-licence samples only, nothing new for the listener to set (`§toy-not-a-settings-form`). One more thing changes: **the palette has to be larger**, perhaps 24 sounds, against today's six (`§a-few-chosen-sounds`, renamed `§a-curated-palette` in the direction PR).
 
@@ -33,9 +33,9 @@ The split is the same as today's composer and performer. **Pure, tested modules 
 ### 1. Beside today's app, and later (decided)
 
 - **Now: a second page.** `forest.html` with Start and Stop only. It uses the default settings with Cycle keys and Cycle sounds & scales always on. Nothing is saved: no presets, no settings. `normalizeSettings` and old presets aren't touched.
-- **Later: keep both futures open.** Both engines share one small interface: start at a time, a tick that books what's due, stop with a fade, and reading the one settings object. Then "replace" means today's Start runs the forest engine, and "keep as a choice" means one Classic/Forest setting, a new field that old presets fall back on. Which one to do is a one-way door, decided after the real test.
-- **Phone link:** once the real test is ready, the forest page is published as a private artifact for the phone, either beside the existing one or as a second page in it. That's decided when we get there.
-- *Considered:* a "Forest" checkbox in today's page (rejected: it mixes today's controls with a self-driving engine and risks today's sound during the MVP), and a separate project (the owner already ruled that out).
+- **Later, if the forest works: two pages (decided 2026-12-02).** The forest becomes the app and "classic" stays playable (`direction.md §browser-on-desktop-and-phone`). The forest moves to `index.html`, and today's page moves, unchanged, to `classic.html`. Each links to the other. Presets and settings stay with classic, untouched. Each page keeps its own small shell, so the two engines don't need a shared interface.
+- **Phone link:** one private artifact holding both pages (and, at the real test, `forest.html` beside today's page).
+- *Considered:* a "Forest" checkbox in today's page (rejected: it mixes today's controls with a self-driving engine and risks today's sound during the MVP), a Classic/Forest setting on one page (rejected for the same reason, and it needs a new settings field and a fallback for old presets), leaving the forest at `forest.html` for good (rejected: the main link would still open classic), and a separate project (the owner already ruled that out).
 
 ### 2. Pure versus sound (decided)
 
@@ -100,15 +100,26 @@ Measure **both** the peak and the average, on long offline renders of both engin
 - **Check on the owner's phone** with a temporary `?heavy` flag (double the voices) on `forest.html`, listening for crackles. It's removed before finishing, like `?fast` was.
 - **If it crackles, in this order:** shorten the hall, drop to two reverbs, use fewer swarm copies, lower the voice cap.
 
+### 7. The tuning page (decided 2026-12-02)
+
+For the owner only, to balance the forest's sounds against each other quickly (`direction.md §tuning-page-for-the-owner`). What's found there becomes the forest's fixed defaults; the listening pages stay simple.
+
+- **A separate page, `tune.html`.** It drives the same forest engine as `forest.html`, with sliders, a live peak meter and "copy values". The listening pages don't link to it and carry none of its code.
+- **One table of tunable values.** A pure module lists each value the forest can be tuned by (layer levels, tide depths, reverb lengths, widths, filter bases and so on): its name, range, step and default. The defaults *are* the forest's values, so the engine reads the same table on every page. `tune.html` builds its sliders from the table, so adding a slider is adding a row.
+- **Live where it can be.** Levels, widths, filters and tide depths glide to the new value at once. A reverb length rebuilds that layer's impulse response. A value that only shapes new voices applies from the next voice. The table says which.
+- **The peak meter** reads the forest master before the limiter, the same measure as section 4, so the page shows when a balance gets too close to the limit.
+- **"Copy values"** gives the values that differ from the defaults as text, to paste back into the table as new defaults (by hand or by Claude), through a normal PR.
+- **The quick gate for a new slider:** `npm test` and a short (about 20 s) peak check with the new value at each end of its range, which works through the table. The full audio checks and long clips run before a PR, not on every slider. The Archon exercise (one slider per run) uses this gate.
+- *Considered:* `forest.html?tune` (one page, but the listening page carries the tuning code), and keeping tuned values in the browser (breaks "the forest saves nothing", and the defaults in the code drift from what's heard).
+
 ### Data model, boundaries, stack
 
 - **Stack:** plain JavaScript modules on the Web Audio API, as today. No libraries, no worklet. A true shimmer reverb would need an audio worklet, which `§no-build-step` allows, but it's deferred: the detuned copies of the hinted melody and the swarm come first.
-- **Data:** no stored data. The forest saves nothing, and presets and `localStorage` are unchanged. The only new data shapes are the layer table and the event objects the planners return.
+- **Data:** no stored data. The forest saves nothing, and presets and `localStorage` are unchanged. The only new data shapes are the layer table, the table of tunable values and the event objects the planners return.
 - **Boundaries:** no network, no server, no new samples.
 
 ## Missing pieces
 
-- An engine interface that today's shell and the forest shell can both drive.
 - A tide module, and a conductor that brings the cycles and the tides together.
 - A hinted-melody player: today's composer's notes played as 3 slightly detuned copies.
 - Voice planners for Sustainer, Swarm and Wave, and a population with a cap.
@@ -117,6 +128,9 @@ Measure **both** the peak and the average, on long offline renders of both engin
 - Tide automation booked ahead on the layer levels and filters, and a limiter on the forest master.
 - Long-render measurements: worst peak, loudest and quietest 3-second stretch, compared with today.
 - A forest clip page for offline clips, and later `forest.html` with its shell.
+- The table of tunable values, and `tune.html` with its sliders, peak meter and "copy values".
+- A short peak check that works through the table, for the quick gate.
+- If the forest works: today's page moved to `classic.html`, the forest on `index.html`, and links between them.
 
 ## Spikes & experiments
 
@@ -156,7 +170,9 @@ Decision rule: go on to the real test if the owner hears depth and change in cli
 
 Each clip prints its worst peak and its loudest and quietest 3-second stretch next to clip A's, so "never louder" is checked from the first clip.
 
-**Then:** the real test (MVP step 2): `forest.html`, the phone check, the long-render audio checks, and the evening listens.
+**Result (2026-12-02, the owner's listening):** B, the forest, is the favourite, with D (tides held still) close behind. A 4-minute clip has only about 3 loudness tides, so whether the tides add anything shows over a long listen. On to the real build: the spike stays throwaway, and only the values tuned by ear carry over, not its code.
+
+**Then:** the real test (MVP step 2): the real engine, `forest.html`, the tuning page, the phone check, the long-render audio checks, and the evening listens.
 
 ## Open questions
 
@@ -166,6 +182,6 @@ Each clip prints its worst peak and its loudest and quietest 3-second stretch ne
 - **The size of the dip:** about 6–10 dB is a guess. Settled by ear in the spike, then made into a check.
 - **Shimmer:** are the detuned copies and a faint high octave enough, or is a worklet needed? Deferred until after the real test.
 - **"Orchestral":** sections entering and leaving, and the melody passing between instruments. A later experiment after the real test.
-- **Replace or choice:** the one-way door, decided after the real test.
-- **Phone link:** a second artifact or a second page in the existing one, decided at the real test.
+- ~~**Replace or choice**~~ Decided 2026-12-02: if the forest works it replaces today's page, and today's stays playable as `classic.html` (section 1).
+- **The tuning page on the phone or the desktop:** tuning by ear on stereo speakers or on the phone. Settled when the page exists.
 - **Do the people listening with the owner hear it the same way?** Only the real test can tell.
