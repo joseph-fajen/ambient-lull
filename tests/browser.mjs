@@ -71,6 +71,7 @@ export async function openPage(page) {
 
   try {
     // The browser prints its debugging address on stderr once it's ready.
+    let startTimer;
     const wsUrl = await new Promise((resolve, reject) => {
       let log = '';
       browser.stderr.on('data', chunk => {
@@ -79,8 +80,8 @@ export async function openPage(page) {
         if (match) resolve(match[1]);
       });
       browser.on('exit', () => reject(new Error(`The browser exited early:\n${log}`)));
-      setTimeout(() => reject(new Error('The browser did not start in time.')), 20000);
-    });
+      startTimer = setTimeout(() => reject(new Error('The browser did not start in time.')), 20000);
+    }).finally(() => clearTimeout(startTimer)); // a live timer would keep a finished run open for 20 s
 
     // Connect to the browser, open a tab, and talk to it.
     let id = 0;
@@ -89,18 +90,37 @@ export async function openPage(page) {
     await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
     ws.onmessage = e => {
       const msg = JSON.parse(e.data);
-      pending.get(msg.id)?.(msg);
+      pending.get(msg.id)?.resolve(msg);
       pending.delete(msg.id);
     };
-    const send = (method, params = {}, sessionId) => new Promise(resolve => {
-      pending.set(++id, resolve);
-      ws.send(JSON.stringify({ id, method, params, sessionId }));
+    ws.onclose = () => {
+      for (const { reject } of pending.values()) reject(new Error('Lost the connection to the browser.'));
+      pending.clear();
+    };
+    // Sends one command. With `timeoutMs`, a command the browser never answers fails instead of
+    // waiting forever (issue #20: a stuck page load hung every run with no output). Evaluate has no
+    // limit, since rendering a long clip legitimately takes minutes.
+    const send = (method, params = {}, sessionId, timeoutMs) => new Promise((resolve, reject) => {
+      // A closed socket drops messages silently, so a command sent after the close would wait forever.
+      if (ws.readyState !== WebSocket.OPEN) return reject(new Error('Lost the connection to the browser.'));
+      const myId = ++id;
+      const timer = timeoutMs && setTimeout(() => {
+        pending.delete(myId);
+        reject(new Error(`The browser didn't answer ${method} within ${timeoutMs / 1000} s.`));
+      }, timeoutMs);
+      pending.set(myId, {
+        resolve: msg => { clearTimeout(timer); resolve(msg); },
+        reject: err => { clearTimeout(timer); reject(err); },
+      });
+      ws.send(JSON.stringify({ id: myId, method, params, sessionId }));
     });
-    const { result: { targetId } } = await send('Target.createTarget', { url: 'about:blank' });
-    const { result: { sessionId } } = await send('Target.attachToTarget', { targetId, flatten: true });
+    const SETUP_MS = 30000;
+    const { result: { targetId } } = await send('Target.createTarget', { url: 'about:blank' }, undefined, SETUP_MS);
+    const { result: { sessionId } } = await send('Target.attachToTarget', { targetId, flatten: true }, undefined, SETUP_MS);
     const evaluate = async expression =>
       (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }, sessionId)).result?.result?.value;
-    await send('Page.navigate', { url: pageUrl }, sessionId);
+    const { result: { errorText } = {} } = await send('Page.navigate', { url: pageUrl }, sessionId, SETUP_MS);
+    if (errorText) throw new Error(`The browser couldn't load ${pageUrl}: ${errorText}`);
     return { browserName: browserPath.split('/').pop(), evaluate, close };
   } catch (err) {
     await close();
