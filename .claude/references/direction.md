@@ -34,7 +34,7 @@ this file keeps only the stance.
 ## What this is NOT
 
 - **§not-an-instrument** Not a synth, sequencer or DAW. No piano roll, no per-note editing, no exposed synth
-  parameters.
+  parameters (except §tuning-page-for-the-owner).
 - **§no-server** No backend, accounts or cloud sync. Everything the app keeps stays in the browser.
 - **§not-sleep-music** Not for falling asleep. It's for listening awake, in the background or closely.
 - **§no-field-recordings** No nature or field recordings (birds, real waves). The sounds evoke nature
