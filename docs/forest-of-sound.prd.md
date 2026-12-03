@@ -62,7 +62,7 @@ It must include:
 
 It can leave out: new controls, presets, a new look, and polish on every sound.
 
-**Door check:** building it beside today's app is a two-way door, cheap to undo. The one-way doors are later and go to `plan-architecture`: whether it replaces today's sound (the owner's intent if it succeeds, perhaps with today's version kept as a choice). Decided: it stays in Ambient Lull, not a new project.
+**Door check:** building it beside today's app is a two-way door, cheap to undo. The one-way doors are later and go to `plan-architecture`: whether it replaces today's sound (the owner's intent if it succeeds, perhaps with today's version kept as a choice). Settled 2026-12-02: it replaces today's sound, and today's version stays playable as "classic" (see the open questions below). Decided: it stays in Ambient Lull, not a new project.
 
 ## 7. Success Metrics
 
