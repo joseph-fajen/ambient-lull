@@ -54,7 +54,7 @@ docs/                 # design-thinking.md (why), build-plan.md (milestones), br
 - install: none (no dependencies) · run: `python3 -m http.server`, then open http://localhost:8000
 - test: `npm test` (Node 18+, about 100 tests, under a second)
 - audio checks: `npm run test:audio` (Node 22+ and Chrome, about 5–7 minutes; set `CHROME=/path/to/browser` to choose one)
-- clips: `npm run clips -- --sounds triangle,harp` (writes to `clips/`, which git ignores; ffmpeg turns them into MP3)
+- clips: `npm run clips -- --sounds kalimba,harp` (writes to `clips/`, which git ignores; ffmpeg turns them into MP3)
 
 ### In a cloud session
 
@@ -63,7 +63,7 @@ Chromium is at `/opt/pw-browsers/chromium-*/chrome-linux*/chrome`, and as root i
 ```sh
 printf '#!/bin/sh\nexec %s --no-sandbox "$@"\n' "$(ls /opt/pw-browsers/chromium-*/chrome-linux*/chrome | head -1)" > /tmp/chrome && chmod +x /tmp/chrome
 CHROME=/tmp/chrome npm run test:audio   # about 7 minutes; give it a 10-minute timeout
-CHROME=/tmp/chrome npm run clips -- --sounds triangle,harp
+CHROME=/tmp/chrome npm run clips -- --sounds kalimba,harp
 ```
 
 **Phone link:** the app is published as a private claude.ai artifact at https://claude.ai/artifact/YFhG1tRBj8vx5aNEXmtqXz. To update it from a new session, publish `index.html` with the `src/*.js` files, passing that URL as `url` (read the artifact first). GitHub Pages isn't enabled, and the owner would have to turn it on in the repo settings.
