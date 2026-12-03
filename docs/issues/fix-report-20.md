@@ -14,7 +14,8 @@
 - Lines 93-116: `send` takes an optional time limit and rejects with "The browser didn't answer <method> within <n> s." Every waiting call is rejected if the connection to the browser closes, and a call made after it closed fails at once.
 - Lines 118-119: `Target.createTarget` and `Target.attachToTarget` have a 30 s limit.
 - Lines 122-123: `Page.navigate` has a 30 s limit, and its `errorText` now fails the run with the URL and the error.
-- `Runtime.evaluate` keeps no limit: a 4-minute clip render legitimately takes minutes. Callers' `waitFor` limits now work, since navigation can't hang.
+- `Runtime.evaluate` has no limit by default: a 4-minute clip render legitimately takes minutes.
+- `waitFor` gives each quick check 30 s (added after the PR review). Before, a page that froze after loading still hung the run, because `waitFor` checked its own limit only after each check came back.
 
 ## Tests
 
@@ -26,12 +27,13 @@ No unit test was added. `tests/browser.mjs` drives a real browser, and the proje
 | Load refused (proxy to a closed port) | not tried | fails after 1 s: "The browser couldn't load http://127.0.0.1:…/tests/clips.html?…: net::ERR_PROXY_CONNECTION_FAILED" |
 | Load never answered (proxy to a port that accepts and stays silent; the issue #20 case) | hung forever | fails after 31 s: "The browser didn't answer Page.navigate within 30 s." |
 | Connection to the browser drops mid-run (`run-audio-checks.mjs`, browser ended after 15 s) | hung forever | fails after 16 s: "Lost the connection to the browser." |
+| Page freezes after loading (a throwaway page that loops forever 1.5 s after load) | hung forever | fails after 33 s: "The browser didn't answer Runtime.evaluate within 30 s." |
 | Leftover headless Chrome after each run | yes (when stopped by hand) | none |
 
 ## Validation results
 
 - `npm test`: 104 passed, 0 failed.
-- `npm run test:audio`: the page reported "All 17 checks passed." But the runner never printed it: its connection to the browser dropped partway through (possibly during an internet interruption; not confirmed), and its next check-ins were silently dropped and waited forever. Stopped by hand after 18 minutes; the 30 min limit would have ended it. This found the gap fixed by the last change below. Not re-run in full since (no change to `src/audio.js` or `src/samples.js`; the page itself passed with this helper).
+- `npm run test:audio`: the page reported "All 17 checks passed." But the runner never printed it: its connection to the browser dropped partway through (possibly during an internet interruption; not confirmed), and its next check-ins were silently dropped and waited forever. Stopped by hand after 18 minutes. The 30 min limit couldn't have ended it, because `waitFor` checks it only after each check-in comes back. This found the gap fixed by the last change below. Not re-run in full since (no change to `src/audio.js` or `src/samples.js`; the page itself passed with this helper).
 
 ## Deviations from the RCA
 

@@ -99,7 +99,7 @@ export async function openPage(page) {
     };
     // Sends one command. With `timeoutMs`, a command the browser never answers fails instead of
     // waiting forever (issue #20: a stuck page load hung every run with no output). Evaluate has no
-    // limit, since rendering a long clip legitimately takes minutes.
+    // limit unless one is passed, since rendering a long clip legitimately takes minutes.
     const send = (method, params = {}, sessionId, timeoutMs) => new Promise((resolve, reject) => {
       // A closed socket drops messages silently, so a command sent after the close would wait forever.
       if (ws.readyState !== WebSocket.OPEN) return reject(new Error('Lost the connection to the browser.'));
@@ -117,8 +117,8 @@ export async function openPage(page) {
     const SETUP_MS = 30000;
     const { result: { targetId } } = await send('Target.createTarget', { url: 'about:blank' }, undefined, SETUP_MS);
     const { result: { sessionId } } = await send('Target.attachToTarget', { targetId, flatten: true }, undefined, SETUP_MS);
-    const evaluate = async expression =>
-      (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }, sessionId)).result?.result?.value;
+    const evaluate = async (expression, timeoutMs) =>
+      (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }, sessionId, timeoutMs)).result?.result?.value;
     const { result: { errorText } = {} } = await send('Page.navigate', { url: pageUrl }, sessionId, SETUP_MS);
     if (errorText) throw new Error(`The browser couldn't load ${pageUrl}: ${errorText}`);
     return { browserName: browserPath.split('/').pop(), evaluate, close };
@@ -129,10 +129,12 @@ export async function openPage(page) {
 }
 
 // Waits until `expression` gives a truthy value in the page, checking every second.
+// Each check gets 30 s, so a page that stops answering fails the run instead of hanging it.
+const POLL_MS = 30000;
 export async function waitFor(evaluate, expression, timeoutMs, what) {
   const started = Date.now();
   let value;
-  while (!(value = await evaluate(expression))) {
+  while (!(value = await evaluate(expression, POLL_MS))) {
     if (Date.now() - started > timeoutMs) throw new Error(`Timed out waiting for ${what}.`);
     await sleep(1000);
   }
