@@ -43,7 +43,7 @@ The split is the same as today's composer and performer. **Pure, tested modules 
 
 - **Tides.** Functions from time to a number between 0 and 1, with a seeded phase for each run. They only ever **scale down**: a loudness tide multiplies a layer's level by between about 0.3 and 1, and a brightness tide lowers a filter's cutoff from its base. So "never louder, never brighter" comes from how the tides are built, not just from a check afterwards.
 - **Conductor.** It reuses `nextKeyInCircle`, `nextInSoundCycle` and the countdowns from `src/scheduler.js`, and says which key, scale and sound apply at any moment.
-- **Layers.** Data only: register, filter base, width, which space, and base level.
+- **Layers.** Data only, and only the fixed shape: pitch register, which voices, and which space. Every value that can be tuned (level, filter base, width, reverb length) comes from the table of tunable values (section 7), so the numbers live in one place.
 - **The hinted melody (2026-11-12, the owner's call).** The Melodist isn't one voice but a soft blend of **3 copies, each tuned very slightly differently**, so the melody shimmers and is hinted rather than explicit. The pure side gives each copy its own small detune, timing offset and place. The audio side plays the copies, with the blend set by measurement so it isn't louder than one of today's notes.
 - **Voice planners.** Given a time window, the conductor's state and a seeded random source, each planner returns timed **events**: a sustain with its pitch path, a swarm with its copies (detune, offset, pan), a wave with its swell shape. The Melodist is today's `createComposer`, unchanged.
 - **Population.** Decides when voices enter and leave, and holds the voice cap.
@@ -67,6 +67,7 @@ Because the tides and planners are pure and seeded, the offline clips and the li
 | Far | Wave, low Sustainers, drone | 31–55, plus noise | long hall, about 7 s, mostly reverb | dark, about 800 Hz | wide, about 0.9 |
 | High (in Far's hall) | Swarm | 72–91 | shares Far's hall | gentle high cut | widest, 1.0 |
 
+- **The values in this table are starting defaults.** The space lengths, filters and widths live in the table of tunable values (section 7), which the tuning page sets by ear.
 - **Width: fixed per layer, no control.** Near is narrow and far is wide, so width works as a depth cue as well as a spread on stereo speakers. The spike renders two width sets so the owner can choose on stereo speakers.
 - **Reverb: three spaces**, one convolver per layer, with impulse responses generated as today but at different lengths. **Fallback** if a phone struggles: two spaces (room and hall), with the Middle layer sending to both.
 - **The drone keeps out of the reverb.** Today it skips the reverb because a reverb colours a single held pitch unevenly. It takes Far's filter and width, but not the hall.
@@ -105,11 +106,11 @@ Measure **both** the peak and the average, on long offline renders of both engin
 For the owner only, to balance the forest's sounds against each other quickly (`direction.md §tuning-page-for-the-owner`). What's found there becomes the forest's fixed defaults; the listening pages stay simple.
 
 - **A separate page, `tune.html`.** It drives the same forest engine as `forest.html`, with sliders, a live peak meter and "copy values". The listening pages don't link to it and carry none of its code.
-- **One table of tunable values.** A pure module lists each value the forest can be tuned by (layer levels, tide depths, reverb lengths, widths, filter bases and so on): its name, range, step and default. The defaults *are* the forest's values, so the engine reads the same table on every page. `tune.html` builds its sliders from the table, so adding a slider is adding a row.
+- **One table of tunable values.** A pure module lists each value the forest can be tuned by (layer levels, tide depths, reverb lengths, widths, filter bases and so on): its name, range, step and default. It owns every value that can be tuned: the layer table (section 2) keeps only the fixed shape and reads the rest from here (decided 2026-12-02 in the PR review). The defaults *are* the forest's values, so the engine reads the same table on every page. `tune.html` builds its sliders from the table, so adding a slider is adding a row.
 - **Live where it can be.** Levels, widths, filters and tide depths glide to the new value at once. A reverb length rebuilds that layer's impulse response. A value that only shapes new voices applies from the next voice. The table says which.
 - **The peak meter** reads the forest master before the limiter, the same measure as section 4, so the page shows when a balance gets too close to the limit.
 - **"Copy values"** gives the values that differ from the defaults as text, to paste back into the table as new defaults (by hand or by Claude), through a normal PR.
-- **The quick gate for a new slider:** `npm test` and a short (about 20 s) peak check with the new value at each end of its range, which works through the table. The full audio checks and long clips run before a PR, not on every slider. The Archon exercise (one slider per run) uses this gate.
+- **The quick gate for a new slider:** `npm test` and a short (about 20 s) render with the new value at each end of its range, checking both measures from section 4 against today's: the worst peak and the loudest 3-second stretch (decided 2026-12-02 in the PR review, since a level can pass the peak and still be louder on average). It works through the table. The full audio checks and long clips run before a PR, not on every slider. The Archon exercise (one slider per run) uses this gate.
 - *Considered:* `forest.html?tune` (one page, but the listening page carries the tuning code), and keeping tuned values in the browser (breaks "the forest saves nothing", and the defaults in the code drift from what's heard).
 
 ### Data model, boundaries, stack
@@ -129,7 +130,7 @@ For the owner only, to balance the forest's sounds against each other quickly (`
 - Long-render measurements: worst peak, loudest and quietest 3-second stretch, compared with today.
 - A forest clip page for offline clips, and later `forest.html` with its shell.
 - The table of tunable values, and `tune.html` with its sliders, peak meter and "copy values".
-- A short peak check that works through the table, for the quick gate.
+- A short check that works through the table, for the quick gate: the worst peak and the loudest 3-second stretch.
 - If the forest works: today's page moved to `classic.html`, the forest on `index.html`, and links between them.
 
 ## Spikes & experiments
