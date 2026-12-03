@@ -52,7 +52,7 @@ docs/                 # design-thinking.md (why), build-plan.md (milestones), br
 ## Commands
 
 - install: none (no dependencies) · run: `python3 -m http.server`, then open http://localhost:8000
-- test: `npm test` (Node 18+, about 105 tests, under a second)
+- test: `npm test` (Node 18+, about 100 tests, under a second)
 - audio checks: `npm run test:audio` (Node 22+ and Chrome, about 5–7 minutes; set `CHROME=/path/to/browser` to choose one)
 - clips: `npm run clips -- --sounds triangle,harp` (writes to `clips/`, which git ignores; ffmpeg turns them into MP3)
 

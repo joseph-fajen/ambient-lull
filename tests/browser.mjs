@@ -87,7 +87,10 @@ export async function openPage(page) {
     let id = 0;
     const pending = new Map();
     ws = new WebSocket(wsUrl);
-    await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
+    await new Promise((resolve, reject) => {
+      ws.onopen = resolve;
+      ws.onerror = () => reject(new Error('Could not connect to the browser.')); // the event itself has no message
+    });
     ws.onmessage = e => {
       const msg = JSON.parse(e.data);
       pending.get(msg.id)?.resolve(msg);
@@ -109,7 +112,12 @@ export async function openPage(page) {
         reject(new Error(`The browser didn't answer ${method} within ${timeoutMs / 1000} s.`));
       }, timeoutMs);
       pending.set(myId, {
-        resolve: msg => { clearTimeout(timer); resolve(msg); },
+        // An error reply has no `result`, so say what the browser refused instead of failing later.
+        resolve: msg => {
+          clearTimeout(timer);
+          if (msg.error) reject(new Error(`The browser refused ${method}: ${msg.error.message}`));
+          else resolve(msg);
+        },
         reject: err => { clearTimeout(timer); reject(err); },
       });
       ws.send(JSON.stringify({ id: myId, method, params, sessionId }));

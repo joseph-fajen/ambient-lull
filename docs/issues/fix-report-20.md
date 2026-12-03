@@ -15,6 +15,7 @@
 - Lines 118-119: `Target.createTarget` and `Target.attachToTarget` have a 30 s limit.
 - Lines 122-123: `Page.navigate` has a 30 s limit, and its `errorText` now fails the run with the URL and the error.
 - `Runtime.evaluate` has no limit by default: a 4-minute clip render legitimately takes minutes.
+- After the PR review: an error reply from the browser now fails with what it refused, and a failed connection says so, instead of "[object Event]".
 - `waitFor` gives each quick check 30 s (added after the PR review). Before, a page that froze after loading still hung the run, because `waitFor` checked its own limit only after each check came back.
 
 ## Tests
@@ -28,6 +29,8 @@ No unit test was added. `tests/browser.mjs` drives a real browser, and the proje
 | Load never answered (proxy to a port that accepts and stays silent; the issue #20 case) | hung forever | fails after 31 s: "The browser didn't answer Page.navigate within 30 s." |
 | Connection to the browser drops mid-run (`run-audio-checks.mjs`, browser ended after 15 s) | hung forever | fails after 16 s: "Lost the connection to the browser." |
 | Page freezes after loading (a throwaway page that loops forever 1.5 s after load) | hung forever | fails after 33 s: "The browser didn't answer Runtime.evaluate within 30 s." |
+| The browser sends an error reply (`evaluate(123)`, not a string) | unclear "Cannot destructure…", or carried on | fails at once: "The browser refused Runtime.evaluate: Invalid parameters" |
+| The connection to the browser can't open (a closed port, same handler) | "[object Event]" | "Could not connect to the browser." |
 | Leftover headless Chrome after each run | yes (when stopped by hand) | none |
 
 ## Validation results
