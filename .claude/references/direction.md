@@ -18,10 +18,14 @@ this file keeps only the stance.
 - **§toy-not-a-settings-form** Turning a control changes the music right away, on the next note. Few
   controls, each earning its place; a good fixed value beats a slider. The forest page has only Start and
   Stop, because it drives itself.
+- **§tuning-page-for-the-owner** The one exception to §toy-not-a-settings-form and §not-an-instrument: a
+  separate tuning page, for the owner only, with sliders for the forest's balance, a peak meter and "copy
+  values". What's found there becomes fixed defaults; the listening pages stay simple.
 - **§a-curated-palette** A curated palette of distinct sounds, up to about 24, recorded where recordings
   sound better and synthesized where synthesis does. Sounds are judged by ear, and the weaker ones are removed.
 - **§browser-on-desktop-and-phone** For now, one web page that plays in a desktop or phone browser: the forest
-  page, while it's being tried. Today's page is set aside for now and stays as it is. A mobile
+  page, while it's being tried. Today's page is set aside for now and stays as it is. If the forest
+  works, it becomes the app, and today's version stays playable as "classic". A mobile
   app is considered only after the refinements and the UI settle (§open-mobile-app).
 - **§no-build-step** Plain HTML and JavaScript modules on the Web Audio API, served as static files. No audio,
   UI or framework libraries, no other dependencies and no bundler. Adding one is a direction call.

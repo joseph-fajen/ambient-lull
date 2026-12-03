@@ -232,6 +232,11 @@ The project started as a baseline of how the owner worked before the course (tag
   - **The spike (2026-11-12):** two tides (loudness about 73 s, brightness about 131 s), Sustainer, Swarm and Wave under today's melody, three layer buses, and four 4-minute clips: A today, B forest, C the other width set, D tides held still, each with its loudness numbers. No `forest.html` yet.
   - **A hinted melody (2026-11-12, the owner's call):** the forest's melody isn't one voice but a soft blend of 3 voices, each tuned very slightly differently, so it shimmers. The melody is present, but hinted rather than explicit.
   - **Placeholder sounds in the spike (2026-11-12):** today's sounds used subtly, and simple synthesized sustain, swarm and wave. The clips judge the direction, not the sounds.
+  - **The clips (2026-12-02, the owner's listening):** B (the forest) is the favourite, with D (tides held still) close behind. The two sound alike, since a 4-minute clip has only about 3 loudness tides and fewer than 2 brightness tides. Whether the tides add anything shows over a long listen.
+  - **A tuning page for the owner (2026-12-02, the owner's call):** the owner wants to balance the sounds against each other quickly, with more controls than the simple UI allows. So a separate tuning page, for the owner only: sliders for the forest's balance (layer levels, tide depths, reverbs, widths and so on), a live peak meter and "copy values". What's found there becomes the forest's fixed defaults, and the listening pages stay simple. New in `direction.md`: `§tuning-page-for-the-owner`.
+  - **A quick cycle (2026-12-02):** tuning on the page is live, with no tests in the way. Adding a new slider has a small gate: `npm test` and a short peak check with the slider at each end. The full audio checks and long clips run before a PR, not on every slider.
+  - **Build the real engine first (2026-12-02, the owner's call):** the real forest engine, `forest.html` and the tuning page on top of it, as lasting code. The spike stays throwaway: values tuned by ear carry over, its code doesn't.
+  - **If the forest works, it becomes the app, and "classic" stays playable (2026-12-02, the owner's call).** This settles the PRD's open question: replace, but keep today's version available. In `direction.md`, `§browser-on-desktop-and-phone`.
 - **Open:**
   - ~~**Width: one control, one fixed setting, or a fixed width per layer?**~~ Decided 2026-11-12: a fixed width per layer (see Decided). Which width set, by ear in the spike.
   - ~~**What does "never louder than today" measure?**~~ Decided 2026-11-12: both, plus a limiter as a backstop (see Decided).
@@ -240,8 +245,11 @@ The project started as a baseline of how the owner worked before the course (tag
   - **Measurement:** today's checks measure single notes. A changing mix needs checks over a long render: loudness over time, the worst peak and the quietest stretch.
   - **The sound palette (major, 2026-11-12):** the new vision needs the sounds rethought. All six of today's sounds have qualities worth keeping (the Pad especially) and can stay, used more subtly, but many new sounds will be needed. After the spike.
   - **Phone:** cap the active voices at about 24–32, and check the cost of one reverb per layer on a real phone.
+  - **How "classic" stays playable:** a Classic/Forest setting on one page (the architecture's "keep as a choice"), or a separate page. Decide when the forest replaces today's sound.
 
 ### Progress
 
 - **2026-11-12:** the epic is written with `plan-create-prd`: `docs/forest-of-sound.prd.md`. Its bet: the owner leaves it on for 45 minutes or more, 3 times in 2 weeks; it's wrong if they still switch off within about 15 minutes, it sounds busy, any moment is louder than today, or the key changes and rotating sounds are lost. Next: `plan-architecture` in a fresh session, then the spike (ear-check clips first).
 - **2026-11-12:** architecture decided with the owner: `docs/forest-of-sound.architecture.md`. Next: the spike, once the owner gives the go-ahead.
+- **2026-11-12:** spike built on the throwaway branch `forest-spike`: `src/forest/` and `npm run clips:forest`, which renders clips A–D.
+- **2026-12-02:** the owner listened to the clips (B is the favourite) and decided on a tuning page, the real engine first, and keeping "classic" playable (see Decided). Re-rendering the clips stalled in headless Chrome today, which the quick cycle needs fixed. Next: an issue for the stalled render (`piv-investigate-issue`), then update the architecture for the tuning page and "classic", then `piv-slice-epic`. Later, as a course exercise: an Archon workflow that adds one tuning slider at a time.
